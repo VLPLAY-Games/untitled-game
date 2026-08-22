@@ -232,7 +232,7 @@
 
     function animateDamage(targetEl) {
         if (!targetEl) return;
-        targetEl.classList.remove('taking-damage', 'hit');
+        targetEl.classList.remove('taking-damage');
         void targetEl.offsetWidth;
         targetEl.classList.add('taking-damage');
         setTimeout(() => targetEl.classList.remove('taking-damage'), 300);
@@ -244,7 +244,7 @@
             baseEl.classList.remove('hit');
             void baseEl.offsetWidth;
             baseEl.classList.add('hit');
-            setTimeout(() => baseEl.classList.remove('hit'), 300);
+            setTimeout(() => baseEl.classList.remove('hit'), 350);
         }
     }
 
