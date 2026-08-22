@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Lane Defense</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="menu-screen">
+        <h1>ADVANCED LANE DEFENSE</h1>
+        <div class="menu-box">
+            <h2>Выберите сложность</h2>
+            <div class="difficulty-buttons">
+                <button data-diff="easy">Лёгкий</button>
+                <button data-diff="medium" class="active">Средний</button>
+                <button data-diff="hard">Сложный</button>
+            </div>
+            <button id="start-game">Начать игру</button>
+        </div>
+        <div class="menu-footer">
+            <span>Перетащите юнит на дорожку для спавна</span>
+        </div>
+    </div>
+
+    <div id="game-screen" style="display:none;">
+        <div id="ui-top">
+            <div>РЕСУРСЫ: <span id="money-display" style="color: #ffcc00;">120</span>$</div>
+            <div id="game-status" style="color: #00ffcc;">БИТВА ИДЕТ</div>
+            <button id="btn-back-menu">В меню</button>
+        </div>
+
+        <div id="game-container">
+            <div id="player-base" class="base">
+                <div style="font-size: 11px; font-weight: bold;">ШТАБ</div>
+                <div class="base-hp-bar"><div id="p-base-hp" class="hp-fill"></div></div>
+                <div class="base-hp-text" id="p-base-hp-text">5000</div>
+            </div>
+
+            <div class="lane" style="top: 0px;" data-lane="0"></div>
+            <div class="lane" style="top: 100px;" data-lane="1"></div>
+            <div class="lane" style="top: 200px;" data-lane="2"></div>
+            <div class="lane" style="top: 300px;" data-lane="3"></div>
+
+            <div id="enemy-base" class="base">
+                <div style="font-size: 11px; font-weight: bold;">ВРАГ</div>
+                <div class="base-hp-bar"><div id="e-base-hp" class="hp-fill"></div></div>
+                <div class="base-hp-text" id="e-base-hp-text">5000</div>
+            </div>
+        </div>
+
+        <div id="controls">
+            <button class="spawn-btn" id="btn-light" draggable="true" data-type="light">
+                <span class="btn-symbol">▸</span>
+                Лёгкий
+                <span class="btn-cost">40$</span>
+                <span class="btn-desc">ск. 2.2</span>
+            </button>
+            <button class="spawn-btn" id="btn-medium" draggable="true" data-type="medium">
+                <span class="btn-symbol">⬟</span>
+                Средний
+                <span class="btn-cost">60$</span>
+                <span class="btn-desc">ск. 1.5</span>
+            </button>
+            <button class="spawn-btn" id="btn-heavy" draggable="true" data-type="heavy">
+                <span class="btn-symbol">⬛</span>
+                Тяжёлый
+                <span class="btn-cost">80$</span>
+                <span class="btn-desc">ск. 0.9</span>
+            </button>
+            <button class="spawn-btn" id="btn-rocket" draggable="true" data-type="rocket">
+                <span class="btn-symbol">▲</span>
+                Ракетный
+                <span class="btn-cost">110$</span>
+                <span class="btn-desc">ск. 0.6</span>
+            </button>
+        </div>
+
+        <div id="instructions">
+            <span class="highlight">Перетащите</span> тип юнита из панели на любую дорожку для размещения.<br>
+            Юниты стреляют друг в друга с перезарядкой. У базы — отдельная перезарядка.
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
