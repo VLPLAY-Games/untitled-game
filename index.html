@@ -7,36 +7,66 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="menu-screen">
+    <!-- MAIN MENU -->
+    <div id="menu-screen" class="screen">
         <h1>LANE DEFENSE</h1>
         <div class="menu-box">
-            <div class="menu-nav">
-                <button id="btn-levels" class="active">Levels</button>
-                <button id="btn-shop">Shop</button>
-            </div>
-            <div id="levels-panel">
-                <div id="level-grid"></div>
-                <div id="level-info">
-                    <span id="level-name">Level 1</span>
-                    <span id="level-reward">Reward: 50 coins</span>
-                    <button id="btn-play-level">Play</button>
-                </div>
-            </div>
-            <div id="shop-panel" style="display:none;">
-                <h3>UNLOCK UNITS</h3>
-                <div id="shop-items"></div>
-                <div id="player-coins">Coins: <span id="coins-display">0</span></div>
-            </div>
+            <button id="btn-play">Play</button>
+            <button id="btn-shop">Shop</button>
+            <button id="btn-settings">Settings</button>
+            <div id="player-coins-display">Coins: <span id="menu-coins">0</span></div>
         </div>
         <div class="menu-footer">Drag a unit to a lane to deploy</div>
     </div>
 
-    <div id="game-screen" style="display:none;">
+    <!-- LEVEL SELECT -->
+    <div id="level-screen" class="screen" style="display:none;">
+        <h2>Select Level</h2>
+        <div id="level-grid"></div>
+        <div id="level-info">
+            <span id="level-name">Level 1</span>
+            <span id="level-reward">Reward: 20 coins</span>
+            <button id="btn-play-level">Play</button>
+            <button id="btn-back-menu-level">Back</button>
+        </div>
+    </div>
+
+    <!-- SHOP -->
+    <div id="shop-screen" class="screen" style="display:none;">
+        <h2>Shop</h2>
+        <div id="shop-items"></div>
+        <div id="shop-base-upgrade">
+            <span>Base HP: <span id="base-hp-level">1</span> (current: <span id="base-hp-current">3000</span>)</span>
+            <button id="btn-upgrade-base">Upgrade (cost: <span id="upgrade-cost">200</span> coins)</button>
+        </div>
+        <div id="shop-coins">Coins: <span id="shop-coins-display">0</span></div>
+        <button id="btn-back-shop">Back</button>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings-screen" class="screen" style="display:none;">
+        <h2>Settings</h2>
+        <div class="settings-group">
+            <label>Difficulty:</label>
+            <div>
+                <input type="radio" name="difficulty" value="easy" id="diff-easy">
+                <label for="diff-easy">Easy</label>
+                <input type="radio" name="difficulty" value="normal" id="diff-normal" checked>
+                <label for="diff-normal">Normal</label>
+                <input type="radio" name="difficulty" value="hard" id="diff-hard">
+                <label for="diff-hard">Hard</label>
+            </div>
+        </div>
+        <button id="btn-back-settings">Back</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen" style="display:none;">
         <div id="ui-top">
             <div>Level: <span id="level-label">1</span></div>
             <div>Resources: <span id="money-display">120</span>$</div>
             <div id="game-status">BATTLE</div>
-            <button id="btn-back-menu">Menu</button>
+            <button id="btn-back-game">Menu</button>
         </div>
         <div id="game-container">
             <div id="player-base" class="base">
@@ -61,10 +91,10 @@
             <button class="spawn-btn" id="btn-medium" draggable="true" data-type="medium">
                 <span class="btn-symbol">⛨</span> Medium <span class="btn-cost">60$</span>
             </button>
-            <button class="spawn-btn" id="btn-heavy" draggable="true" data-type="heavy">
+            <button class="spawn-btn" id="btn-heavy" draggable="true" data-type="heavy" style="display:none;">
                 <span class="btn-symbol">⛨</span> Heavy <span class="btn-cost">80$</span>
             </button>
-            <button class="spawn-btn" id="btn-rocket" draggable="true" data-type="rocket">
+            <button class="spawn-btn" id="btn-rocket" draggable="true" data-type="rocket" style="display:none;">
                 <span class="btn-symbol">⛨</span> Rocket <span class="btn-cost">110$</span>
             </button>
             <button class="spawn-btn" id="btn-artillery" draggable="true" data-type="artillery" style="display:none;">

@@ -1,30 +1,38 @@
 (function(){
-    const LEVELS = [
-        { startMoney: 120, baseHp: 3000, enemyInterval: 3500, enemyTypes: ['light','medium'], reward: 30, allowedUnits: ['light','medium'] },
-        { startMoney: 130, baseHp: 3200, enemyInterval: 3200, enemyTypes: ['light','medium','heavy'], reward: 35, allowedUnits: ['light','medium','heavy'] },
-        { startMoney: 140, baseHp: 3400, enemyInterval: 3000, enemyTypes: ['light','medium','heavy'], reward: 40, allowedUnits: ['light','medium','heavy'] },
-        { startMoney: 150, baseHp: 3600, enemyInterval: 2800, enemyTypes: ['light','medium','heavy','rocket'], reward: 45, allowedUnits: ['light','medium','heavy','rocket'] },
-        { startMoney: 160, baseHp: 3800, enemyInterval: 2600, enemyTypes: ['medium','heavy','rocket'], reward: 50, allowedUnits: ['light','medium','heavy','rocket'] },
-        { startMoney: 170, baseHp: 4000, enemyInterval: 2400, enemyTypes: ['heavy','rocket','artillery'], reward: 55, allowedUnits: ['medium','heavy','rocket','artillery'] },
-        { startMoney: 180, baseHp: 4200, enemyInterval: 2200, enemyTypes: ['heavy','rocket','artillery','jet'], reward: 60, allowedUnits: ['heavy','rocket','artillery','jet'] },
-        { startMoney: 200, baseHp: 4400, enemyInterval: 2000, enemyTypes: ['rocket','artillery','jet'], reward: 65, allowedUnits: ['rocket','artillery','jet'] },
-        { startMoney: 220, baseHp: 4600, enemyInterval: 1800, enemyTypes: ['artillery','jet','heavy'], reward: 70, allowedUnits: ['rocket','artillery','jet'] },
-        { startMoney: 250, baseHp: 5000, enemyInterval: 1500, enemyTypes: ['artillery','jet','rocket','heavy'], reward: 100, allowedUnits: ['light','medium','heavy','rocket','artillery','jet'] }
-    ];
+    const LEVELS = [];
+    for (let i = 0; i < 25; i++) {
+        const baseHp = 3000 + i * 120;
+        const startMoney = 120 + i * 8;
+        const reward = 20 + i * 3;
+        let enemyTypes;
+        if (i < 5) enemyTypes = ['light','medium'];
+        else if (i < 10) enemyTypes = ['light','medium','heavy'];
+        else if (i < 15) enemyTypes = ['medium','heavy','rocket'];
+        else if (i < 20) enemyTypes = ['heavy','rocket','artillery'];
+        else enemyTypes = ['heavy','rocket','artillery','jet'];
+        const interval = Math.max(1800, 3500 - i * 60);
+        LEVELS.push({ startMoney, baseHp, enemyTypes, reward, interval });
+    }
 
     const TANK_TYPES = {
-        light: { hp: 60, speed: 2.2, damage: 12, cost: 40, label: 'L', width: 40, height: 28, attackCooldown: 1.0, siegeCooldown: 1.5, attackRange: 60 },
-        medium: { hp: 100, speed: 1.5, damage: 18, cost: 60, label: 'M', width: 46, height: 32, attackCooldown: 0.8, siegeCooldown: 1.2, attackRange: 65 },
-        heavy: { hp: 160, speed: 0.9, damage: 28, cost: 80, label: 'H', width: 52, height: 36, attackCooldown: 1.2, siegeCooldown: 1.8, attackRange: 55 },
-        rocket: { hp: 120, speed: 0.6, damage: 40, cost: 110, label: 'R', width: 50, height: 34, attackCooldown: 1.8, siegeCooldown: 2.5, attackRange: 80 },
-        artillery: { hp: 80, speed: 0.4, damage: 55, cost: 150, label: 'A', width: 54, height: 38, attackCooldown: 2.5, siegeCooldown: 3.0, attackRange: 90 },
-        jet: { hp: 70, speed: 3.5, damage: 25, cost: 200, label: 'J', width: 48, height: 26, attackCooldown: 0.6, siegeCooldown: 1.0, attackRange: 70 }
+        light: { hp: 60, speed: 1.8, damage: 12, cost: 40, width: 40, height: 28, attackCooldown: 1.0, siegeCooldown: 1.5, attackRange: 60 },
+        medium: { hp: 100, speed: 1.2, damage: 18, cost: 60, width: 46, height: 32, attackCooldown: 0.8, siegeCooldown: 1.2, attackRange: 65 },
+        heavy: { hp: 160, speed: 0.8, damage: 28, cost: 80, width: 52, height: 36, attackCooldown: 1.2, siegeCooldown: 1.8, attackRange: 55 },
+        rocket: { hp: 120, speed: 0.5, damage: 40, cost: 110, width: 50, height: 34, attackCooldown: 1.8, siegeCooldown: 2.5, attackRange: 80 },
+        artillery: { hp: 80, speed: 0.35, damage: 55, cost: 150, width: 54, height: 38, attackCooldown: 2.5, siegeCooldown: 3.0, attackRange: 90 },
+        jet: { hp: 70, speed: 2.8, damage: 25, cost: 200, width: 48, height: 26, attackCooldown: 0.6, siegeCooldown: 1.0, attackRange: 70 }
     };
 
-    let currentLevel = 0;
-    let playerCoins = 0;
-    let unlockedUnits = ['light','medium','heavy','rocket'];
+    const SHOP_PRICES = { heavy: 80, rocket: 120, artillery: 200, jet: 300 };
+    const ALL_UNITS = ['light','medium','heavy','rocket','artillery','jet'];
+    let unlockedUnits = ['light','medium'];
     let completedLevels = [];
+    let coins = 0;
+    let currentLevel = 0;
+    let difficulty = 'normal';
+    let baseUpgradeLevel = 1; // starting from 1
+    let baseUpgradeMaxHp = 3000; // will be updated
+
     let gameRunning = false;
     let isGameOver = false;
     let units = [];
@@ -48,49 +56,77 @@
         try {
             const data = JSON.parse(localStorage.getItem('laneDefenseProgress'));
             if (data) {
-                playerCoins = data.coins || 0;
-                unlockedUnits = data.unlocked || ['light','medium','heavy','rocket'];
+                coins = data.coins || 0;
+                unlockedUnits = data.unlocked || ['light','medium'];
                 completedLevels = data.completed || [];
                 currentLevel = data.currentLevel || 0;
+                difficulty = data.difficulty || 'normal';
+                baseUpgradeLevel = data.baseUpgradeLevel || 1;
             }
         } catch(e) {}
+        document.getElementById('diff-'+difficulty).checked = true;
+        updateBaseMaxHp();
     }
     function saveProgress() {
         try {
             localStorage.setItem('laneDefenseProgress', JSON.stringify({
-                coins: playerCoins,
-                unlocked: unlockedUnits,
-                completed: completedLevels,
-                currentLevel: currentLevel
+                coins, unlocked: unlockedUnits, completed: completedLevels,
+                currentLevel, difficulty, baseUpgradeLevel
             }));
         } catch(e) {}
     }
 
-    function getLevelConfig(index) {
-        return LEVELS[index] || LEVELS[0];
+    function updateBaseMaxHp() {
+        baseUpgradeMaxHp = 3000 + (baseUpgradeLevel - 1) * 500;
+        // cap at 10000
+        if (baseUpgradeMaxHp > 10000) baseUpgradeMaxHp = 10000;
+    }
+
+    function getUpgradeCost() {
+        return 200 + (baseUpgradeLevel - 1) * 150;
+    }
+
+    function getLevelConfig(index) { return LEVELS[index] || LEVELS[0]; }
+
+    function getDifficultyMultiplier() {
+        switch(difficulty) {
+            case 'easy': return 1.4;
+            case 'hard': return 0.6;
+            default: return 1.0;
+        }
+    }
+
+    function getRewardMultiplier() {
+        switch(difficulty) {
+            case 'easy': return 1.5;
+            case 'hard': return 0.7;
+            default: return 1.0;
+        }
     }
 
     function initGame(levelIndex) {
         currentLevel = levelIndex;
         levelConfig = getLevelConfig(levelIndex);
         playerMoney = levelConfig.startMoney;
-        maxBaseHp = levelConfig.baseHp;
+        // Base HP from upgrade
+        maxBaseHp = baseUpgradeMaxHp;
         playerBaseHp = maxBaseHp;
-        enemyBaseHp = maxBaseHp;
+        enemyBaseHp = levelConfig.baseHp;
         isGameOver = false;
         gameRunning = true;
         units = [];
         unitIdCounter = 0;
         lastTime = 0;
         enemyTimer = 0;
-        enemySpawnInterval = levelConfig.enemyInterval;
+        const baseInterval = levelConfig.interval || 3000;
+        enemySpawnInterval = Math.round(baseInterval * getDifficultyMultiplier());
         document.getElementById('game-status').textContent = 'BATTLE';
         document.getElementById('game-status').style.color = '#00ffcc';
         document.getElementById('level-label').textContent = levelIndex+1;
         document.getElementById('p-base-hp').style.width = '100%';
         document.getElementById('e-base-hp').style.width = '100%';
         document.getElementById('p-base-hp-text').textContent = maxBaseHp;
-        document.getElementById('e-base-hp-text').textContent = maxBaseHp;
+        document.getElementById('e-base-hp-text').textContent = enemyBaseHp;
         document.querySelectorAll('.unit').forEach(el => el.remove());
         updateUI();
         if (moneyInterval) clearInterval(moneyInterval);
@@ -101,14 +137,14 @@
 
     function addMoney() {
         if (!gameRunning || isGameOver) return;
-        playerMoney += 8;
+        playerMoney += 10;
         updateUI();
     }
 
     function updateUI() {
         document.getElementById('money-display').textContent = playerMoney;
-        const allowed = levelConfig.allowedUnits || [];
-        for (let type of ['light','medium','heavy','rocket','artillery','jet']) {
+        const allowed = levelConfig.enemyTypes || ['light','medium'];
+        for (let type of ALL_UNITS) {
             const btn = document.getElementById('btn-'+type);
             if (!btn) continue;
             const unlocked = unlockedUnits.includes(type);
@@ -271,7 +307,7 @@
         playerBaseHp = Math.max(0, playerBaseHp);
         enemyBaseHp = Math.max(0, enemyBaseHp);
         document.getElementById('p-base-hp').style.width = (playerBaseHp/maxBaseHp*100) + '%';
-        document.getElementById('e-base-hp').style.width = (enemyBaseHp/maxBaseHp*100) + '%';
+        document.getElementById('e-base-hp').style.width = (enemyBaseHp/enemyBaseHpMax*100) + '%';
         document.getElementById('p-base-hp-text').textContent = Math.floor(playerBaseHp);
         document.getElementById('e-base-hp-text').textContent = Math.floor(enemyBaseHp);
 
@@ -279,6 +315,39 @@
         if (enemyBaseHp <= 0) endGame(true);
 
         animFrame = requestAnimationFrame(gameLoop);
+    }
+
+    let enemyBaseHpMax = 0;
+
+    function initGame(levelIndex) {
+        currentLevel = levelIndex;
+        levelConfig = getLevelConfig(levelIndex);
+        playerMoney = levelConfig.startMoney;
+        maxBaseHp = baseUpgradeMaxHp;
+        playerBaseHp = maxBaseHp;
+        enemyBaseHpMax = levelConfig.baseHp;
+        enemyBaseHp = enemyBaseHpMax;
+        isGameOver = false;
+        gameRunning = true;
+        units = [];
+        unitIdCounter = 0;
+        lastTime = 0;
+        enemyTimer = 0;
+        const baseInterval = levelConfig.interval || 3000;
+        enemySpawnInterval = Math.round(baseInterval * getDifficultyMultiplier());
+        document.getElementById('game-status').textContent = 'BATTLE';
+        document.getElementById('game-status').style.color = '#00ffcc';
+        document.getElementById('level-label').textContent = levelIndex+1;
+        document.getElementById('p-base-hp').style.width = '100%';
+        document.getElementById('e-base-hp').style.width = '100%';
+        document.getElementById('p-base-hp-text').textContent = maxBaseHp;
+        document.getElementById('e-base-hp-text').textContent = enemyBaseHp;
+        document.querySelectorAll('.unit').forEach(el => el.remove());
+        updateUI();
+        if (moneyInterval) clearInterval(moneyInterval);
+        moneyInterval = setInterval(addMoney, 1000);
+        if (animFrame) cancelAnimationFrame(animFrame);
+        requestAnimationFrame(gameLoop);
     }
 
     function endGame(win) {
@@ -290,12 +359,13 @@
         if (win) {
             status.textContent = 'VICTORY!';
             status.style.color = '#00ff66';
-            const reward = levelConfig.reward || 50;
-            playerCoins += reward;
+            let reward = levelConfig.reward || 20;
+            reward = Math.round(reward * getRewardMultiplier());
+            coins += reward;
             if (!completedLevels.includes(currentLevel)) {
                 completedLevels.push(currentLevel);
                 if (currentLevel + 1 < LEVELS.length && !completedLevels.includes(currentLevel+1)) {
-                    completedLevels.push(currentLevel+1); // unlock next
+                    completedLevels.push(currentLevel+1);
                 }
             }
             saveProgress();
@@ -317,11 +387,28 @@
         gameRunning = false;
         if (moneyInterval) clearInterval(moneyInterval);
         if (animFrame) cancelAnimationFrame(animFrame);
-        document.getElementById('game-screen').style.display = 'none';
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
         document.getElementById('menu-screen').style.display = 'flex';
+        document.getElementById('menu-coins').textContent = coins;
+        saveProgress();
+    }
+
+    function showLevelSelect() {
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+        document.getElementById('level-screen').style.display = 'flex';
         renderLevels();
+    }
+
+    function showShop() {
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+        document.getElementById('shop-screen').style.display = 'flex';
         renderShop();
-        document.getElementById('coins-display').textContent = playerCoins;
+        updateShopBaseInfo();
+    }
+
+    function showSettings() {
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+        document.getElementById('settings-screen').style.display = 'flex';
     }
 
     function renderLevels() {
@@ -330,57 +417,59 @@
         for (let i = 0; i < LEVELS.length; i++) {
             const btn = document.createElement('div');
             btn.className = 'level-btn';
-            const isCompleted = completedLevels.includes(i);
-            const isUnlocked = i === 0 || completedLevels.includes(i-1) || completedLevels.includes(i);
-            if (!isUnlocked) btn.classList.add('locked');
-            if (isCompleted) btn.classList.add('completed');
-            if (i === currentLevel && isUnlocked) btn.classList.add('current');
-            btn.innerHTML = `<div class="lv-num">${i+1}</div><div class="lv-status">${isCompleted ? '✓' : (isUnlocked ? '▶' : '🔒')}</div>`;
+            const unlocked = i === 0 || completedLevels.includes(i-1) || completedLevels.includes(i);
+            const completed = completedLevels.includes(i);
+            if (!unlocked) btn.classList.add('locked');
+            if (completed) btn.classList.add('completed');
+            if (i === currentLevel && unlocked) btn.classList.add('current');
+            btn.innerHTML = `<div class="lv-num">${i+1}</div><div class="lv-status">${completed ? '✓' : (unlocked ? '▶' : '🔒')}</div>`;
             btn.dataset.index = i;
             btn.addEventListener('click', function() {
                 const idx = parseInt(this.dataset.index);
-                const unlocked = idx === 0 || completedLevels.includes(idx-1) || completedLevels.includes(idx);
-                if (!unlocked) return;
+                if (!(idx === 0 || completedLevels.includes(idx-1) || completedLevels.includes(idx))) return;
                 currentLevel = idx;
-                const info = document.getElementById('level-info');
                 document.getElementById('level-name').textContent = 'Level '+(idx+1);
-                document.getElementById('level-reward').textContent = 'Reward: '+LEVELS[idx].reward+' coins';
+                const reward = LEVELS[idx].reward;
+                const finalReward = Math.round(reward * getRewardMultiplier());
+                document.getElementById('level-reward').textContent = 'Reward: '+finalReward+' coins';
                 document.getElementById('btn-play-level').dataset.index = idx;
                 renderLevels();
             });
             grid.appendChild(btn);
         }
-        const info = document.getElementById('level-info');
         document.getElementById('level-name').textContent = 'Level '+(currentLevel+1);
-        document.getElementById('level-reward').textContent = 'Reward: '+LEVELS[currentLevel].reward+' coins';
+        const reward = LEVELS[currentLevel].reward;
+        const finalReward = Math.round(reward * getRewardMultiplier());
+        document.getElementById('level-reward').textContent = 'Reward: '+finalReward+' coins';
         document.getElementById('btn-play-level').dataset.index = currentLevel;
     }
 
     function renderShop() {
         const container = document.getElementById('shop-items');
         container.innerHTML = '';
-        const allTypes = ['light','medium','heavy','rocket','artillery','jet'];
-        const shopPrices = { artillery: 150, jet: 250 };
-        for (let type of allTypes) {
+        for (let type of ALL_UNITS) {
+            if (type === 'light' || type === 'medium') continue;
             const unlocked = unlockedUnits.includes(type);
             const div = document.createElement('div');
             div.className = 'shop-item' + (unlocked ? ' unlocked' : '');
             const name = type.charAt(0).toUpperCase()+type.slice(1);
             div.innerHTML = `<div>${name}</div>`;
             if (!unlocked) {
-                const price = shopPrices[type] || 999;
+                const price = SHOP_PRICES[type] || 999;
                 div.innerHTML += `<div class="cost">${price} coins</div>`;
                 const btn = document.createElement('button');
                 btn.textContent = 'Buy';
-                btn.disabled = playerCoins < price;
+                btn.disabled = coins < price;
                 btn.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    if (playerCoins >= price) {
-                        playerCoins -= price;
+                    if (coins >= price) {
+                        coins -= price;
                         unlockedUnits.push(type);
                         saveProgress();
                         renderShop();
-                        document.getElementById('coins-display').textContent = playerCoins;
+                        updateShopBaseInfo();
+                        document.getElementById('shop-coins-display').textContent = coins;
+                        document.getElementById('menu-coins').textContent = coins;
                     }
                 });
                 div.appendChild(btn);
@@ -389,45 +478,66 @@
             }
             container.appendChild(div);
         }
-        document.getElementById('coins-display').textContent = playerCoins;
+        document.getElementById('shop-coins-display').textContent = coins;
+        updateShopBaseInfo();
+    }
+
+    function updateShopBaseInfo() {
+        document.getElementById('base-hp-level').textContent = baseUpgradeLevel;
+        document.getElementById('base-hp-current').textContent = baseUpgradeMaxHp;
+        const cost = getUpgradeCost();
+        document.getElementById('upgrade-cost').textContent = cost;
+        const btn = document.getElementById('btn-upgrade-base');
+        btn.disabled = coins < cost || baseUpgradeLevel >= 15;
+        if (baseUpgradeLevel >= 15) btn.textContent = 'Max Level';
+        else btn.textContent = 'Upgrade (cost: '+cost+' coins)';
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         loadProgress();
-        const menuScreen = document.getElementById('menu-screen');
-        const gameScreen = document.getElementById('game-screen');
-        const btnLevels = document.getElementById('btn-levels');
-        const btnShop = document.getElementById('btn-shop');
-        const levelsPanel = document.getElementById('levels-panel');
-        const shopPanel = document.getElementById('shop-panel');
-        const btnPlay = document.getElementById('btn-play-level');
-        const backBtn = document.getElementById('btn-back-menu');
 
-        btnLevels.addEventListener('click', function() {
-            btnLevels.classList.add('active');
-            btnShop.classList.remove('active');
-            levelsPanel.style.display = 'block';
-            shopPanel.style.display = 'none';
-            renderLevels();
-        });
-        btnShop.addEventListener('click', function() {
-            btnShop.classList.add('active');
-            btnLevels.classList.remove('active');
-            levelsPanel.style.display = 'none';
-            shopPanel.style.display = 'block';
-            renderShop();
-        });
+        document.getElementById('btn-play').addEventListener('click', showLevelSelect);
+        document.getElementById('btn-shop').addEventListener('click', showShop);
+        document.getElementById('btn-settings').addEventListener('click', showSettings);
 
-        btnPlay.addEventListener('click', function() {
+        document.getElementById('btn-play-level').addEventListener('click', function() {
             const idx = parseInt(this.dataset.index);
             if (isNaN(idx)) return;
             if (!(idx === 0 || completedLevels.includes(idx-1) || completedLevels.includes(idx))) return;
-            menuScreen.style.display = 'none';
-            gameScreen.style.display = 'flex';
+            document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+            document.getElementById('game-screen').style.display = 'flex';
             initGame(idx);
         });
+        document.getElementById('btn-back-menu-level').addEventListener('click', showMenu);
 
-        backBtn.addEventListener('click', function() {
+        document.getElementById('btn-back-shop').addEventListener('click', showMenu);
+
+        document.getElementById('btn-upgrade-base').addEventListener('click', function() {
+            const cost = getUpgradeCost();
+            if (coins >= cost && baseUpgradeLevel < 15) {
+                coins -= cost;
+                baseUpgradeLevel++;
+                updateBaseMaxHp();
+                saveProgress();
+                updateShopBaseInfo();
+                document.getElementById('shop-coins-display').textContent = coins;
+                document.getElementById('menu-coins').textContent = coins;
+            }
+        });
+
+        document.querySelectorAll('input[name="difficulty"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                difficulty = this.value;
+                saveProgress();
+                // update reward display in level select
+                if (document.getElementById('level-screen').style.display !== 'none') {
+                    renderLevels();
+                }
+            });
+        });
+        document.getElementById('btn-back-settings').addEventListener('click', showMenu);
+
+        document.getElementById('btn-back-game').addEventListener('click', function() {
             if (gameRunning) {
                 if (confirm('Return to menu? Progress in this battle will be lost.')) {
                     showMenu();
@@ -479,13 +589,10 @@
         document.addEventListener('dragover', e => e.preventDefault());
         document.addEventListener('drop', e => e.preventDefault());
 
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+        document.getElementById('menu-screen').style.display = 'flex';
+        document.getElementById('menu-coins').textContent = coins;
         renderLevels();
-        renderShop();
-        document.getElementById('coins-display').textContent = playerCoins;
-        menuScreen.style.display = 'flex';
-        gameScreen.style.display = 'none';
-        btnLevels.classList.add('active');
-        levelsPanel.style.display = 'block';
-        shopPanel.style.display = 'none';
+        updateShopBaseInfo();
     });
 })();
