@@ -1,85 +1,80 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Lane Defense</title>
+    <title>Lane Defense</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="menu-screen">
-        <h1>ADVANCED LANE DEFENSE</h1>
+        <h1>LANE DEFENSE</h1>
         <div class="menu-box">
-            <h2>Выберите сложность</h2>
-            <div class="difficulty-buttons">
-                <button data-diff="easy">Лёгкий</button>
-                <button data-diff="medium" class="active">Средний</button>
-                <button data-diff="hard">Сложный</button>
+            <div class="menu-nav">
+                <button id="btn-levels" class="active">Levels</button>
+                <button id="btn-shop">Shop</button>
             </div>
-            <button id="start-game">Начать игру</button>
+            <div id="levels-panel">
+                <div id="level-grid"></div>
+                <div id="level-info">
+                    <span id="level-name">Level 1</span>
+                    <span id="level-reward">Reward: 50 coins</span>
+                    <button id="btn-play-level">Play</button>
+                </div>
+            </div>
+            <div id="shop-panel" style="display:none;">
+                <h3>UNLOCK UNITS</h3>
+                <div id="shop-items"></div>
+                <div id="player-coins">Coins: <span id="coins-display">0</span></div>
+            </div>
         </div>
-        <div class="menu-footer">
-            <span>Перетащите юнит на дорожку для спавна</span>
-        </div>
+        <div class="menu-footer">Drag a unit to a lane to deploy</div>
     </div>
 
     <div id="game-screen" style="display:none;">
         <div id="ui-top">
-            <div>РЕСУРСЫ: <span id="money-display" style="color: #ffcc00;">120</span>$</div>
-            <div id="game-status" style="color: #00ffcc;">БИТВА ИДЕТ</div>
-            <button id="btn-back-menu">В меню</button>
+            <div>Level: <span id="level-label">1</span></div>
+            <div>Resources: <span id="money-display">120</span>$</div>
+            <div id="game-status">BATTLE</div>
+            <button id="btn-back-menu">Menu</button>
         </div>
-
         <div id="game-container">
             <div id="player-base" class="base">
-                <div style="font-size: 11px; font-weight: bold;">ШТАБ</div>
+                <div class="base-label">HQ</div>
                 <div class="base-hp-bar"><div id="p-base-hp" class="hp-fill"></div></div>
                 <div class="base-hp-text" id="p-base-hp-text">5000</div>
             </div>
-
-            <div class="lane" style="top: 0px;" data-lane="0"></div>
-            <div class="lane" style="top: 100px;" data-lane="1"></div>
-            <div class="lane" style="top: 200px;" data-lane="2"></div>
-            <div class="lane" style="top: 300px;" data-lane="3"></div>
-
+            <div class="lane" style="top:0px" data-lane="0"></div>
+            <div class="lane" style="top:100px" data-lane="1"></div>
+            <div class="lane" style="top:200px" data-lane="2"></div>
+            <div class="lane" style="top:300px" data-lane="3"></div>
             <div id="enemy-base" class="base">
-                <div style="font-size: 11px; font-weight: bold;">ВРАГ</div>
+                <div class="base-label">ENEMY</div>
                 <div class="base-hp-bar"><div id="e-base-hp" class="hp-fill"></div></div>
                 <div class="base-hp-text" id="e-base-hp-text">5000</div>
             </div>
         </div>
-
         <div id="controls">
             <button class="spawn-btn" id="btn-light" draggable="true" data-type="light">
-                <span class="btn-symbol">▸</span>
-                Лёгкий
-                <span class="btn-cost">40$</span>
-                <span class="btn-desc">ск. 2.2</span>
+                <span class="btn-symbol">⛨</span> Light <span class="btn-cost">40$</span>
             </button>
             <button class="spawn-btn" id="btn-medium" draggable="true" data-type="medium">
-                <span class="btn-symbol">⬟</span>
-                Средний
-                <span class="btn-cost">60$</span>
-                <span class="btn-desc">ск. 1.5</span>
+                <span class="btn-symbol">⛨</span> Medium <span class="btn-cost">60$</span>
             </button>
             <button class="spawn-btn" id="btn-heavy" draggable="true" data-type="heavy">
-                <span class="btn-symbol">⬛</span>
-                Тяжёлый
-                <span class="btn-cost">80$</span>
-                <span class="btn-desc">ск. 0.9</span>
+                <span class="btn-symbol">⛨</span> Heavy <span class="btn-cost">80$</span>
             </button>
             <button class="spawn-btn" id="btn-rocket" draggable="true" data-type="rocket">
-                <span class="btn-symbol">▲</span>
-                Ракетный
-                <span class="btn-cost">110$</span>
-                <span class="btn-desc">ск. 0.6</span>
+                <span class="btn-symbol">⛨</span> Rocket <span class="btn-cost">110$</span>
+            </button>
+            <button class="spawn-btn" id="btn-artillery" draggable="true" data-type="artillery" style="display:none;">
+                <span class="btn-symbol">⛨</span> Artillery <span class="btn-cost">150$</span>
+            </button>
+            <button class="spawn-btn" id="btn-jet" draggable="true" data-type="jet" style="display:none;">
+                <span class="btn-symbol">⛨</span> Jet <span class="btn-cost">200$</span>
             </button>
         </div>
-
-        <div id="instructions">
-            <span class="highlight">Перетащите</span> тип юнита из панели на любую дорожку для размещения.<br>
-            Юниты стреляют друг в друга с перезарядкой. У базы — отдельная перезарядка.
-        </div>
+        <div id="instructions">Drag unit type from panel onto any lane</div>
     </div>
 
     <script src="game.js"></script>
