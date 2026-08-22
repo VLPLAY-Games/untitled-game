@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- MAIN MENU -->
     <div id="menu-screen" class="screen">
         <h1>LANE DEFENSE</h1>
         <div class="menu-box">
@@ -19,7 +18,6 @@
         <div class="menu-footer">Drag a unit to a lane to deploy</div>
     </div>
 
-    <!-- LEVEL SELECT -->
     <div id="level-screen" class="screen" style="display:none;">
         <h2>Select Level</h2>
         <div id="level-grid"></div>
@@ -31,7 +29,6 @@
         </div>
     </div>
 
-    <!-- SHOP -->
     <div id="shop-screen" class="screen" style="display:none;">
         <h2>Shop</h2>
         <div id="shop-items"></div>
@@ -43,7 +40,6 @@
         <button id="btn-back-shop">Back</button>
     </div>
 
-    <!-- SETTINGS -->
     <div id="settings-screen" class="screen" style="display:none;">
         <h2>Settings</h2>
         <div class="settings-group">
@@ -60,27 +56,20 @@
         <button id="btn-back-settings">Back</button>
     </div>
 
-    <!-- GAME SCREEN -->
-    <div id="game-screen" class="screen">
+    <div id="game-screen" class="screen" style="display:none;">
         <div id="ui-top">
-            <!-- Первый этаж: Статус игры, уровень, ресурсы и меню -->
             <div class="ui-row-top">
                 <div>Level: <span id="level-label">1</span></div>
                 <div>Resources: <span id="money-display">120</span>$</div>
                 <div id="game-status">BATTLE</div>
                 <button id="btn-back-game">Menu</button>
             </div>
-            
-            <!-- Второй этаж: ХП вашей базы (слева) и базы врага (справа) -->
             <div class="ui-row-hp">
-                <!-- Левая половина (Игрок) -->
                 <div class="top-hp-container player-side">
                     <span class="base-label">HQ</span>
                     <div class="base-hp-bar"><div id="p-base-hp" class="hp-fill"></div></div>
                     <div class="base-hp-text" id="p-base-hp-text">5000</div>
                 </div>
-                
-                <!-- Правая половина (Враг) -->
                 <div class="top-hp-container enemy-side">
                     <span class="base-label">ENEMY</span>
                     <div class="base-hp-bar"><div id="e-base-hp" class="hp-fill"></div></div>
@@ -90,16 +79,14 @@
         </div>
 
         <div id="game-container">
-            <!-- Базы теперь чистые, без полосок внутри -->
             <div id="player-base" class="base"></div>
-            
             <div class="lane" style="top:0px" data-lane="0"></div>
             <div class="lane" style="top:100px" data-lane="1"></div>
             <div class="lane" style="top:200px" data-lane="2"></div>
             <div class="lane" style="top:300px" data-lane="3"></div>
-            
             <div id="enemy-base" class="base"></div>
         </div>
+
         <div id="controls">
             <button class="spawn-btn" id="btn-light" draggable="true" data-type="light">
                 <span class="btn-symbol">⛨</span> Light <span class="btn-cost">40$</span>

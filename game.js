@@ -30,8 +30,8 @@
     let coins = 0;
     let currentLevel = 0;
     let difficulty = 'normal';
-    let baseUpgradeLevel = 1; // starting from 1
-    let baseUpgradeMaxHp = 3000; // will be updated
+    let baseUpgradeLevel = 1;
+    let baseUpgradeMaxHp = 3000;
 
     let gameRunning = false;
     let isGameOver = false;
@@ -47,6 +47,7 @@
     let moneyInterval = null;
     let animFrame = null;
     let levelConfig = null;
+    let enemyBaseHpMax = 0;
     const lanesY = [50, 150, 250, 350];
     const CONTAINER_WIDTH = 1120;
     const LEFT_BASE = 80;
@@ -78,7 +79,6 @@
 
     function updateBaseMaxHp() {
         baseUpgradeMaxHp = 3000 + (baseUpgradeLevel - 1) * 500;
-        // cap at 10000
         if (baseUpgradeMaxHp > 10000) baseUpgradeMaxHp = 10000;
     }
 
@@ -108,10 +108,10 @@
         currentLevel = levelIndex;
         levelConfig = getLevelConfig(levelIndex);
         playerMoney = levelConfig.startMoney;
-        // Base HP from upgrade
         maxBaseHp = baseUpgradeMaxHp;
         playerBaseHp = maxBaseHp;
-        enemyBaseHp = levelConfig.baseHp;
+        enemyBaseHpMax = levelConfig.baseHp;
+        enemyBaseHp = enemyBaseHpMax;
         isGameOver = false;
         gameRunning = true;
         units = [];
@@ -219,6 +219,35 @@
         spawnUnit('enemy', lane, type);
     }
 
+    function animateAttack(unitEl) {
+        if (!unitEl) return;
+        const body = unitEl.querySelector('.tank-body');
+        if (body) {
+            body.classList.remove('shooting');
+            void body.offsetWidth;
+            body.classList.add('shooting');
+            setTimeout(() => body.classList.remove('shooting'), 300);
+        }
+    }
+
+    function animateDamage(targetEl) {
+        if (!targetEl) return;
+        targetEl.classList.remove('taking-damage', 'hit');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('taking-damage');
+        setTimeout(() => targetEl.classList.remove('taking-damage'), 300);
+    }
+
+    function animateBaseHit(side) {
+        const baseEl = document.getElementById(side === 'player' ? 'player-base' : 'enemy-base');
+        if (baseEl) {
+            baseEl.classList.remove('hit');
+            void baseEl.offsetWidth;
+            baseEl.classList.add('hit');
+            setTimeout(() => baseEl.classList.remove('hit'), 300);
+        }
+    }
+
     function gameLoop(timestamp) {
         if (!gameRunning) return;
         if (isGameOver) { animFrame = requestAnimationFrame(gameLoop); return; }
@@ -256,6 +285,10 @@
                 if (u.attackTimer <= 0) {
                     u.target.hp -= u.damage;
                     u.attackTimer = u.attackCooldown;
+                    const attackerEl = document.getElementById(u.id);
+                    animateAttack(attackerEl);
+                    const targetEl = document.getElementById(u.target.id);
+                    animateDamage(targetEl);
                 }
             } else {
                 u.attackTimer = 0;
@@ -282,6 +315,9 @@
                     if (u.siegeTimer <= 0) {
                         enemyBaseHp -= u.damage;
                         u.siegeTimer = u.siegeCooldown;
+                        const attackerEl = document.getElementById(u.id);
+                        animateAttack(attackerEl);
+                        animateBaseHit('enemy');
                     }
                 } else if (u.side === 'enemy' && u.x <= LEFT_BASE + 2) {
                     u.besieging = true;
@@ -289,6 +325,9 @@
                     if (u.siegeTimer <= 0) {
                         playerBaseHp -= u.damage;
                         u.siegeTimer = u.siegeCooldown;
+                        const attackerEl = document.getElementById(u.id);
+                        animateAttack(attackerEl);
+                        animateBaseHit('player');
                     }
                 } else {
                     u.siegeTimer = 0;
@@ -315,39 +354,6 @@
         if (enemyBaseHp <= 0) endGame(true);
 
         animFrame = requestAnimationFrame(gameLoop);
-    }
-
-    let enemyBaseHpMax = 0;
-
-    function initGame(levelIndex) {
-        currentLevel = levelIndex;
-        levelConfig = getLevelConfig(levelIndex);
-        playerMoney = levelConfig.startMoney;
-        maxBaseHp = baseUpgradeMaxHp;
-        playerBaseHp = maxBaseHp;
-        enemyBaseHpMax = levelConfig.baseHp;
-        enemyBaseHp = enemyBaseHpMax;
-        isGameOver = false;
-        gameRunning = true;
-        units = [];
-        unitIdCounter = 0;
-        lastTime = 0;
-        enemyTimer = 0;
-        const baseInterval = levelConfig.interval || 3000;
-        enemySpawnInterval = Math.round(baseInterval * getDifficultyMultiplier());
-        document.getElementById('game-status').textContent = 'BATTLE';
-        document.getElementById('game-status').style.color = '#00ffcc';
-        document.getElementById('level-label').textContent = levelIndex+1;
-        document.getElementById('p-base-hp').style.width = '100%';
-        document.getElementById('e-base-hp').style.width = '100%';
-        document.getElementById('p-base-hp-text').textContent = maxBaseHp;
-        document.getElementById('e-base-hp-text').textContent = enemyBaseHp;
-        document.querySelectorAll('.unit').forEach(el => el.remove());
-        updateUI();
-        if (moneyInterval) clearInterval(moneyInterval);
-        moneyInterval = setInterval(addMoney, 1000);
-        if (animFrame) cancelAnimationFrame(animFrame);
-        requestAnimationFrame(gameLoop);
     }
 
     function endGame(win) {
@@ -529,7 +535,6 @@
             radio.addEventListener('change', function() {
                 difficulty = this.value;
                 saveProgress();
-                // update reward display in level select
                 if (document.getElementById('level-screen').style.display !== 'none') {
                     renderLevels();
                 }
