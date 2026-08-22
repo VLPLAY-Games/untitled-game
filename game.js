@@ -57,7 +57,7 @@
     for (let i = 0; i < TOTAL_LEVELS; i++) {
         const baseHp = 3000 + i * 120;
         const startMoney = 120 + i * 8;
-        const reward = Math.round((20 + i * 3) * 1.44);
+        const reward = Math.round((20 + i * 3) * 1.5);
         let enemyTypes;
         const allTypes = ['light','medium','heavy','rocket','artillery','jet'];
         if (i < 5) enemyTypes = ['light','medium'];
@@ -134,6 +134,30 @@
                 currentLevel, difficulty, baseUpgradeLevel
             }));
         } catch(e) {}
+    }
+
+    function resetProgress() {
+        if (!confirm('Are you sure you want to reset all progress? This cannot be undone!')) return;
+        // Reset all variables
+        coins = 0;
+        unlockedUnits = ['light','medium'];
+        completedLevels = [];
+        currentLevel = 0;
+        difficulty = 'normal';
+        baseUpgradeLevel = 1;
+        updateBaseMaxHp();
+        // Clear localStorage
+        localStorage.removeItem('laneDefenseProgress');
+        // Update UI
+        document.getElementById('menu-coins').textContent = coins;
+        document.getElementById('shop-coins-display').textContent = coins;
+        renderLevels();
+        renderShop();
+        updateShopBaseInfo();
+        // Also reset difficulty radio
+        document.getElementById('diff-normal').checked = true;
+        // Show message
+        alert('Progress has been reset.');
     }
 
     function updateBaseMaxHp() {
@@ -579,6 +603,7 @@
         document.getElementById('btn-play').addEventListener('click', showLevelSelect);
         document.getElementById('btn-shop').addEventListener('click', showShop);
         document.getElementById('btn-settings').addEventListener('click', showSettings);
+        document.getElementById('btn-reset').addEventListener('click', resetProgress);
 
         document.getElementById('btn-play-level').addEventListener('click', function() {
             const idx = parseInt(this.dataset.index);
