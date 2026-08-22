@@ -50,7 +50,6 @@ h2 { color: #00ffcc; margin-bottom: 15px; }
 .settings-group label { margin-right: 10px; }
 .settings-group input[type="radio"] { margin: 0 5px 0 15px; cursor: pointer; }
 
-#ui-top { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #161622; padding: 10px 20px; border-radius: 8px; border: 1px solid #2d2d3d; margin-bottom: 10px; font-weight: bold; flex-wrap: wrap; gap: 5px; }
 #btn-back-game { background: #2d2d44; border: none; color: #fff; padding: 4px 16px; border-radius: 6px; cursor: pointer; }
 
 #game-container {
@@ -108,3 +107,72 @@ h2 { color: #00ffcc; margin-bottom: 15px; }
 .spawn-btn .btn-symbol { font-size: 20px; }
 .spawn-btn .btn-cost { font-size: 11px; color: #ffcc00; }
 #instructions { margin-top: 12px; font-size: 14px; color: #71718a; text-align: center; }
+#ui-top { 
+    width: 100%; 
+    display: flex; 
+    flex-direction: column; /* Выстраиваем два этажа друг под другом */
+    background: #161622; 
+    padding: 14px 20px; 
+    border-radius: 8px; 
+    border: 1px solid #2d2d3d; 
+    margin-bottom: 12px; 
+    font-weight: bold; 
+    gap: 14px; /* Расстояние между первым этажом (ресурсы) и вторым (ХП) */
+}
+
+/* Первый этаж: раскидывает уровень, ресурсы, статус и меню по ширине экрана */
+.ui-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+/* Второй этаж: сетка из двух половин (ровно 50% на 50%) */
+.ui-row-hp {
+    display: grid;
+    grid-template-columns: 1fr 1fr; 
+    width: 100%;
+    border-top: 1px solid #2d2d3d; /* Аккуратная линия-разделитель между этажами */
+    padding-top: 12px;
+}
+
+/* Общий контейнер для элементов здоровья */
+.top-hp-container {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Отступы между текстом HQ, полосой и цифрами */
+}
+
+/* Выравнивание ХП игрока по левому краю до середины */
+.player-side {
+    justify-content: flex-start;
+    width: 100%;
+    padding-right: 20px; /* Небольшой отступ до центральной оси игры */
+}
+
+.enemy-side {
+    justify-content: flex-end;
+    width: 100%;
+    padding-left: 20px; /* Небольшой отступ от центральной оси игры */
+}
+
+/* Изменяем логику полоски здоровья */
+.base-hp-bar {
+    flex-grow: 1;      /* Ключевое свойство: полоска заберет ВСЁ свободное место */
+    height: 14px;
+    background: #222;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #444;
+    min-width: 100px;  /* Защита от слишком сильного сжатия */
+}
+
+/* Очистка старых flex-свойств баз на игровом поле */
+.base {
+    position: absolute;
+    top: 0;
+    width: 80px;
+    height: 100%;
+    z-index: 10;
+}
