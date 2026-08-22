@@ -20,7 +20,9 @@
 
     <div id="level-screen" class="screen" style="display:none;">
         <h2>Select Level</h2>
-        <div id="level-grid"></div>
+        <div id="level-grid-container">
+            <div id="level-grid"></div>
+        </div>
         <div id="level-info">
             <span id="level-name">Level 1</span>
             <span id="level-reward">Reward: 20 coins</span>
@@ -57,6 +59,13 @@
     </div>
 
     <div id="game-screen" class="screen" style="display:none;">
+        <div id="story-modal" style="display:none;">
+            <div id="story-content">
+                <h2 id="story-title">Mission</h2>
+                <p id="story-text">Story text</p>
+                <button id="story-start">Start Battle</button>
+            </div>
+        </div>
         <div id="ui-top">
             <div class="ui-row-top">
                 <div>Level: <span id="level-label">1</span></div>

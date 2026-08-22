@@ -1,26 +1,84 @@
 (function(){
+    const TOTAL_LEVELS = 50;
+    const STORIES = [
+        "Enemy reconnaissance units have been spotted near the northern outpost. Our scouts report light armor. Intercept them before they gain a foothold.",
+        "A small enemy convoy is attempting to cross the river. They are lightly armed but must be stopped to prevent reinforcement.",
+        "The enemy is testing our eastern flank with medium tanks. Hold the line and push them back to their staging area.",
+        "Intelligence suggests a heavy tank battalion is assembling south of the city. Preemptive strike to disrupt their formation.",
+        "Rocket artillery positions are firing on our supply lines. Locate and destroy them before more units are lost.",
+        "Enemy engineers are laying mines on the main road. Clear the path and engage the escorting light vehicles.",
+        "A breakout attempt from the enemy fortress. They are sending a mix of medium and heavy tanks. Seal the breach.",
+        "The enemy has deployed a new prototype heavy tank. Capture it for intelligence or destroy it at all costs.",
+        "Our forward base is under siege by rocket artillery. Break the siege and neutralize the artillery crews.",
+        "Enemy forces are massing for a major offensive. We must thin their ranks with a preemptive strike on their staging area.",
+        "A supply depot deep behind enemy lines must be destroyed. Take out the defending medium and light units.",
+        "The enemy is retreating but leaving a rearguard of heavy tanks. Eliminate them to prevent a regroup.",
+        "A VIP enemy commander is moving with an escort of rocket launchers. Capture or eliminate the commander.",
+        "Enemy air defense is down. Exploit this by clearing the ground units near their anti-air positions.",
+        "Our allies are pinned down by heavy fire. Break through the enemy lines with a focused assault.",
+        "The enemy has fortified a bridgehead. Use combined arms to dislodge them and secure the crossing.",
+        "Enemy saboteurs are approaching our radar station. Intercept them with rapid response units.",
+        "A column of enemy artillery is relocating. Hit them before they can set up a new firing position.",
+        "The enemy has captured a village vital for our supply route. Clear the village of all hostile units.",
+        "Enemy forces are trying to establish a forward operating base. Destroy the base before it becomes operational.",
+        "A wave of light and medium tanks is advancing on the valley. Use terrain advantage to ambush them.",
+        "Enemy heavy tanks are using the forest as cover. Use scouts to flush them out and engage.",
+        "The enemy has deployed a new type of armored vehicle. Capture one for technical analysis.",
+        "Our intelligence has located the enemy's mobile command center. Destroy it to disrupt their chain of command.",
+        "Enemy forces are shelling our civilian population. Stop the artillery at any cost.",
+        "A large enemy formation is moving through the canyon. Set up an ambush and annihilate them.",
+        "The enemy has mined the main approach. Clear the mines and push through to their second line.",
+        "Enemy reinforcements are coming from the east. Cut them off before they join the main battle.",
+        "The enemy is using smoke to cover their movements. Use thermal detection to find and engage.",
+        "Our decoy operation has lured the enemy into a trap. Close the trap and eliminate them.",
+        "Enemy heavy artillery has been zeroed on our HQ. Find and destroy the spotter teams.",
+        "The enemy has broken through our first line. Fall back to second line and hold the position.",
+        "A massive enemy assault is imminent. Prepare defensive positions and call for air support.",
+        "Enemy forces are low on supplies. Destroy their supply convoy to weaken their offensive.",
+        "The enemy has established a no-fly zone. Clear the ground-based defenses to restore air superiority.",
+        "Our special forces are behind enemy lines. Provide support by engaging nearby enemy units.",
+        "Enemy command has ordered a scorched earth retreat. Stop them from destroying infrastructure.",
+        "The enemy is using civilians as human shields. Engage with precision to minimize casualties.",
+        "A new enemy weapon is being tested on the front lines. Disable it and capture the data.",
+        "Enemy forces have taken hostages in a nearby town. Rescue them and eliminate the captors.",
+        "The enemy has set up a series of defensive layers. Break through each line systematically.",
+        "Our spies have revealed the enemy's next target. Preemptively strike their staging area.",
+        "Enemy morale is wavering. Intensify attacks to force a rout.",
+        "A massive armored column is moving south. Slow them down with hit-and-run tactics.",
+        "The enemy is trying to outflank us. Shift forces to meet the threat.",
+        "Our allies are under heavy pressure. Send reinforcements to stabilize the front.",
+        "The enemy's supply lines are exposed. Sever them to starve their frontline units.",
+        "A high-ranking enemy officer is inspecting the troops. Take him out to cause confusion.",
+        "The enemy has begun a general retreat. Pursue and maximize their losses.",
+        "This is the final battle. The enemy's defenses are crumbling. Commit all reserves to end the war."
+    ];
+
     const LEVELS = [];
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < TOTAL_LEVELS; i++) {
         const baseHp = 3000 + i * 120;
         const startMoney = 120 + i * 8;
-        const reward = 20 + i * 3;
+        const reward = Math.round((20 + i * 3) * 1.44);
         let enemyTypes;
+        const allTypes = ['light','medium','heavy','rocket','artillery','jet'];
         if (i < 5) enemyTypes = ['light','medium'];
         else if (i < 10) enemyTypes = ['light','medium','heavy'];
         else if (i < 15) enemyTypes = ['medium','heavy','rocket'];
         else if (i < 20) enemyTypes = ['heavy','rocket','artillery'];
-        else enemyTypes = ['heavy','rocket','artillery','jet'];
-        const interval = Math.max(1800, 3500 - i * 60);
-        LEVELS.push({ startMoney, baseHp, enemyTypes, reward, interval });
+        else if (i < 25) enemyTypes = ['heavy','rocket','artillery','jet'];
+        else {
+            enemyTypes = allTypes.slice();
+        }
+        const interval = Math.max(1200, 3500 - i * 50);
+        LEVELS.push({ startMoney, baseHp, enemyTypes, reward, interval, story: STORIES[i % STORIES.length] });
     }
 
     const TANK_TYPES = {
-        light: { hp: 60, speed: 1.8, damage: 12, cost: 40, width: 40, height: 28, attackCooldown: 1.0, siegeCooldown: 1.5, attackRange: 60 },
-        medium: { hp: 100, speed: 1.2, damage: 18, cost: 60, width: 46, height: 32, attackCooldown: 0.8, siegeCooldown: 1.2, attackRange: 65 },
-        heavy: { hp: 160, speed: 0.8, damage: 28, cost: 80, width: 52, height: 36, attackCooldown: 1.2, siegeCooldown: 1.8, attackRange: 55 },
-        rocket: { hp: 120, speed: 0.5, damage: 40, cost: 110, width: 50, height: 34, attackCooldown: 1.8, siegeCooldown: 2.5, attackRange: 80 },
-        artillery: { hp: 80, speed: 0.35, damage: 55, cost: 150, width: 54, height: 38, attackCooldown: 2.5, siegeCooldown: 3.0, attackRange: 90 },
-        jet: { hp: 70, speed: 2.8, damage: 25, cost: 200, width: 48, height: 26, attackCooldown: 0.6, siegeCooldown: 1.0, attackRange: 70 }
+        light: { hp: 60, speed: 1.8 * 0.9, damage: 12, cost: 40, width: 40, height: 28, attackCooldown: 1.0, siegeCooldown: 1.5, attackRange: 60 },
+        medium: { hp: 100, speed: 1.2 * 0.9, damage: 18, cost: 60, width: 46, height: 32, attackCooldown: 0.8, siegeCooldown: 1.2, attackRange: 65 },
+        heavy: { hp: 160, speed: 0.8 * 0.9, damage: 28, cost: 80, width: 52, height: 36, attackCooldown: 1.2, siegeCooldown: 1.8, attackRange: 55 },
+        rocket: { hp: 120, speed: 0.5 * 0.9, damage: 40, cost: 110, width: 50, height: 34, attackCooldown: 1.8, siegeCooldown: 2.5, attackRange: 80 },
+        artillery: { hp: 80, speed: 0.35 * 0.9, damage: 55, cost: 150, width: 54, height: 38, attackCooldown: 2.5, siegeCooldown: 3.0, attackRange: 90 },
+        jet: { hp: 70, speed: 2.8 * 0.9, damage: 25, cost: 200, width: 48, height: 26, attackCooldown: 0.6, siegeCooldown: 1.0, attackRange: 70 }
     };
 
     const SHOP_PRICES = { heavy: 80, rocket: 120, artillery: 200, jet: 300 };
@@ -52,6 +110,7 @@
     const CONTAINER_WIDTH = 1120;
     const LEFT_BASE = 80;
     const RIGHT_BASE = CONTAINER_WIDTH - 80;
+    let storyCallback = null;
 
     function loadProgress() {
         try {
@@ -98,8 +157,8 @@
 
     function getRewardMultiplier() {
         switch(difficulty) {
-            case 'easy': return 1.5;
-            case 'hard': return 0.7;
+            case 'easy': return 1.2;
+            case 'hard': return 0.85;
             default: return 1.0;
         }
     }
@@ -499,6 +558,21 @@
         else btn.textContent = 'Upgrade (cost: '+cost+' coins)';
     }
 
+    function showStory(levelIndex, callback) {
+        const modal = document.getElementById('story-modal');
+        const title = document.getElementById('story-title');
+        const text = document.getElementById('story-text');
+        const startBtn = document.getElementById('story-start');
+        const story = LEVELS[levelIndex].story || 'Prepare for battle!';
+        title.textContent = 'Mission ' + (levelIndex+1);
+        text.textContent = story;
+        modal.style.display = 'flex';
+        startBtn.onclick = function() {
+            modal.style.display = 'none';
+            if (callback) callback();
+        };
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         loadProgress();
 
@@ -512,7 +586,9 @@
             if (!(idx === 0 || completedLevels.includes(idx-1) || completedLevels.includes(idx))) return;
             document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
             document.getElementById('game-screen').style.display = 'flex';
-            initGame(idx);
+            showStory(idx, function() {
+                initGame(idx);
+            });
         });
         document.getElementById('btn-back-menu-level').addEventListener('click', showMenu);
 
