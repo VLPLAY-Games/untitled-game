@@ -138,7 +138,6 @@
 
     function resetProgress() {
         if (!confirm('Are you sure you want to reset all progress? This cannot be undone!')) return;
-        // Reset all variables
         coins = 0;
         unlockedUnits = ['light','medium'];
         completedLevels = [];
@@ -146,17 +145,13 @@
         difficulty = 'normal';
         baseUpgradeLevel = 1;
         updateBaseMaxHp();
-        // Clear localStorage
         localStorage.removeItem('laneDefenseProgress');
-        // Update UI
         document.getElementById('menu-coins').textContent = coins;
         document.getElementById('shop-coins-display').textContent = coins;
         renderLevels();
         renderShop();
         updateShopBaseInfo();
-        // Also reset difficulty radio
         document.getElementById('diff-normal').checked = true;
-        // Show message
         alert('Progress has been reset.');
     }
 
@@ -537,17 +532,29 @@
         const container = document.getElementById('shop-items');
         container.innerHTML = '';
         for (let type of ALL_UNITS) {
-            if (type === 'light' || type === 'medium') continue;
+            const stats = TANK_TYPES[type];
             const unlocked = unlockedUnits.includes(type);
+            const isDefault = (type === 'light' || type === 'medium');
             const div = document.createElement('div');
-            div.className = 'shop-item' + (unlocked ? ' unlocked' : '');
-            const name = type.charAt(0).toUpperCase()+type.slice(1);
-            div.innerHTML = `<div>${name}</div>`;
-            if (!unlocked) {
+            div.className = 'shop-item';
+            if (unlocked) {
+                div.classList.add('unlocked');
+                if (isDefault) div.classList.add('owned');
+            }
+            const name = type.charAt(0).toUpperCase() + type.slice(1);
+            div.innerHTML = `
+                <div class="unit-name">${name}</div>
+                <div class="unit-stats">HP: ${stats.hp} | Dmg: ${stats.damage} | Spd: ${stats.speed.toFixed(1)}</div>
+            `;
+            if (unlocked) {
+                div.innerHTML += `<div class="owned-label">✓ Owned</div>`;
+            } else {
                 const price = SHOP_PRICES[type] || 999;
-                div.innerHTML += `<div class="cost">${price} coins</div>`;
-                const btn = document.createElement('button');
-                btn.textContent = 'Buy';
+                div.innerHTML += `
+                    <div class="cost">${price} coins</div>
+                    <button class="buy-btn" data-type="${type}">Buy</button>
+                `;
+                const btn = div.querySelector('.buy-btn');
                 btn.disabled = coins < price;
                 btn.addEventListener('click', function(e) {
                     e.stopPropagation();
@@ -561,9 +568,6 @@
                         document.getElementById('menu-coins').textContent = coins;
                     }
                 });
-                div.appendChild(btn);
-            } else {
-                div.innerHTML += `<span style="color:#00ff66;">✓ Unlocked</span>`;
             }
             container.appendChild(div);
         }

@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lane Defense</title>
+    <title>Legacy Defense</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="menu-screen" class="screen">
-        <h1>LANE DEFENSE</h1>
+        <h1>LEGACY DEFENSE</h1>
         <div class="menu-box">
             <button id="btn-play">Play</button>
             <button id="btn-shop">Shop</button>
@@ -33,7 +33,7 @@
     </div>
 
     <div id="shop-screen" class="screen" style="display:none;">
-        <h2>Shop</h2>
+        <h2>Armory</h2>
         <div id="shop-items"></div>
         <div id="shop-base-upgrade">
             <span>Base HP: <span id="base-hp-level">1</span> (current: <span id="base-hp-current">3000</span>)</span>
@@ -55,6 +55,22 @@
                 <input type="radio" name="difficulty" value="hard" id="diff-hard">
                 <label for="diff-hard">Hard</label>
             </div>
+        </div>
+        <div class="settings-group">
+            <label>Music Volume</label>
+            <input type="range" min="0" max="100" value="50" disabled>
+            <span class="volume-label">50%</span>
+        </div>
+        <div class="settings-group">
+            <label>SFX Volume</label>
+            <input type="range" min="0" max="100" value="70" disabled>
+            <span class="volume-label">70%</span>
+        </div>
+        <div class="settings-group">
+            <label><input type="checkbox" disabled> Enable Music</label>
+        </div>
+        <div class="settings-group">
+            <label><input type="checkbox" disabled checked> Enable SFX</label>
         </div>
         <button id="btn-back-settings">Back</button>
     </div>

@@ -46,21 +46,136 @@ h2 { color: #00ffcc; margin-bottom: 15px; }
 #btn-play-level { background: #00ffcc; border: none; color: #0f0f12; font-weight: bold; padding: 8px 24px; border-radius: 6px; cursor: pointer; }
 #btn-back-menu-level, #btn-back-shop, #btn-back-settings { background: #2d2d44; border: none; color: #fff; padding: 6px 18px; border-radius: 6px; cursor: pointer; }
 
-#shop-items { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 10px 0; max-width: 600px; }
-.shop-item { background: #1e1e2a; border: 2px solid #444; border-radius: 8px; padding: 10px 15px; text-align: center; min-width: 120px; }
+/* Shop improvements */
+#shop-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    margin: 15px 0;
+    max-width: 700px;
+}
+.shop-item {
+    background: #1a1a2a;
+    border: 2px solid #444;
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: center;
+    min-width: 130px;
+    flex: 1 0 120px;
+    transition: 0.2s;
+}
 .shop-item.unlocked { border-color: #00ff66; }
-.shop-item .cost { color: #ffcc00; font-size: 14px; }
-.shop-item button { background: #00ffcc; border: none; color: #0f0f12; padding: 4px 12px; border-radius: 4px; cursor: pointer; margin-top: 4px; }
+.shop-item.owned { border-color: #666; background: #12121e; }
+.shop-item .unit-name { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+.shop-item .unit-stats { font-size: 12px; color: #888; }
+.shop-item .cost { color: #ffcc00; font-size: 15px; margin: 4px 0; }
+.shop-item .owned-label { color: #00ff66; font-weight: bold; font-size: 14px; }
+.shop-item button {
+    background: #00ffcc;
+    border: none;
+    color: #0f0f12;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 6px;
+    transition: 0.15s;
+}
+.shop-item button:hover:not(:disabled) { transform: scale(1.05); }
 .shop-item button:disabled { opacity: 0.5; cursor: not-allowed; }
-#shop-base-upgrade { background: #1e1e2a; padding: 12px 20px; border-radius: 8px; margin: 10px 0; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: center; }
-#shop-base-upgrade span { color: #aaa; }
-#btn-upgrade-base { background: #ffcc00; border: none; color: #0f0f12; padding: 6px 18px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-#btn-upgrade-base:disabled { opacity: 0.5; cursor: not-allowed; }
-#shop-coins { font-size: 18px; color: #ffcc00; margin: 10px 0; }
 
-.settings-group { background: #1e1e2a; padding: 20px; border-radius: 8px; margin: 10px 0; }
-.settings-group label { margin-right: 10px; }
+#shop-base-upgrade {
+    background: #1e1e2a;
+    padding: 14px 24px;
+    border-radius: 10px;
+    margin: 12px 0;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    border: 1px solid #2d2d3d;
+}
+#shop-base-upgrade span { color: #ccc; }
+#btn-upgrade-base {
+    background: #ffcc00;
+    border: none;
+    color: #0f0f12;
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+#btn-upgrade-base:disabled { opacity: 0.5; cursor: not-allowed; }
+#shop-coins {
+    font-size: 20px;
+    color: #ffcc00;
+    margin: 8px 0 12px;
+    font-weight: bold;
+}
+
+/* Settings */
+.settings-group {
+    background: #1a1a2a;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 8px 0;
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #2d2d3d;
+}
+.settings-group label {
+    color: #ccc;
+    font-size: 16px;
+    margin-right: 12px;
+}
+.settings-group input[type="range"] {
+    flex: 1;
+    min-width: 120px;
+    background: #333;
+    height: 4px;
+    border-radius: 4px;
+    -webkit-appearance: none;
+    outline: none;
+    margin: 0 10px;
+}
+.settings-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #00ffcc;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.settings-group input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: #00ffcc;
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+}
+.settings-group .volume-label {
+    color: #aaa;
+    font-size: 14px;
+    min-width: 40px;
+    text-align: right;
+}
+.settings-group input[type="checkbox"] {
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+}
 .settings-group input[type="radio"] { margin: 0 5px 0 15px; cursor: pointer; }
+#btn-back-settings {
+    margin-top: 15px;
+}
 
 #btn-back-game { background: #2d2d44; border: none; color: #fff; padding: 4px 16px; border-radius: 6px; cursor: pointer; }
 
