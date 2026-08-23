@@ -90,6 +90,8 @@
     let difficulty = 'normal';
     let baseUpgradeLevel = 1;
     let baseUpgradeMaxHp = 3000;
+    let levelPage = 0; // 0 = levels 1-25, 1 = 26-50
+    const LEVELS_PER_PAGE = 25;
 
     let gameRunning = false;
     let isGameOver = false;
@@ -111,6 +113,21 @@
     const LEFT_BASE = 80;
     const RIGHT_BASE = CONTAINER_WIDTH - 80;
     let storyCallback = null;
+
+    // Screen transition helpers
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => {
+            s.classList.remove('active', 'exit');
+            if (s.id === screenId) {
+                s.style.display = 'flex';
+                // trigger reflow for animation
+                void s.offsetWidth;
+                s.classList.add('active');
+            } else {
+                s.style.display = 'none';
+            }
+        });
+    }
 
     function loadProgress() {
         try {
@@ -471,34 +488,32 @@
         gameRunning = false;
         if (moneyInterval) clearInterval(moneyInterval);
         if (animFrame) cancelAnimationFrame(animFrame);
-        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-        document.getElementById('menu-screen').style.display = 'flex';
+        showScreen('menu-screen');
         document.getElementById('menu-coins').textContent = coins;
         saveProgress();
     }
 
     function showLevelSelect() {
-        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-        document.getElementById('level-screen').style.display = 'flex';
+        showScreen('level-screen');
         renderLevels();
     }
 
     function showShop() {
-        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-        document.getElementById('shop-screen').style.display = 'flex';
+        showScreen('shop-screen');
         renderShop();
         updateShopBaseInfo();
     }
 
     function showSettings() {
-        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-        document.getElementById('settings-screen').style.display = 'flex';
+        showScreen('settings-screen');
     }
 
     function renderLevels() {
         const grid = document.getElementById('level-grid');
         grid.innerHTML = '';
-        for (let i = 0; i < LEVELS.length; i++) {
+        const start = levelPage * LEVELS_PER_PAGE;
+        const end = Math.min(start + LEVELS_PER_PAGE, LEVELS.length);
+        for (let i = start; i < end; i++) {
             const btn = document.createElement('div');
             btn.className = 'level-btn';
             const unlocked = i === 0 || completedLevels.includes(i-1) || completedLevels.includes(i);
@@ -521,11 +536,27 @@
             });
             grid.appendChild(btn);
         }
-        document.getElementById('level-name').textContent = 'Level '+(currentLevel+1);
+        // Update pagination
+        const totalPages = Math.ceil(LEVELS.length / LEVELS_PER_PAGE);
+        document.getElementById('level-page-info').textContent = (levelPage+1)+' / '+totalPages;
+        document.getElementById('level-prev').disabled = levelPage === 0;
+        document.getElementById('level-next').disabled = levelPage >= totalPages - 1;
+
+        // Update level info
         const reward = LEVELS[currentLevel].reward;
         const finalReward = Math.round(reward * getRewardMultiplier());
+        document.getElementById('level-name').textContent = 'Level '+(currentLevel+1);
         document.getElementById('level-reward').textContent = 'Reward: '+finalReward+' coins';
         document.getElementById('btn-play-level').dataset.index = currentLevel;
+    }
+
+    function changeLevelPage(delta) {
+        const totalPages = Math.ceil(LEVELS.length / LEVELS_PER_PAGE);
+        const newPage = levelPage + delta;
+        if (newPage >= 0 && newPage < totalPages) {
+            levelPage = newPage;
+            renderLevels();
+        }
     }
 
     function renderShop() {
@@ -609,12 +640,19 @@
         document.getElementById('btn-settings').addEventListener('click', showSettings);
         document.getElementById('btn-reset').addEventListener('click', resetProgress);
 
+        document.getElementById('level-prev').addEventListener('click', function() { changeLevelPage(-1); });
+        document.getElementById('level-next').addEventListener('click', function() { changeLevelPage(1); });
+
         document.getElementById('btn-play-level').addEventListener('click', function() {
             const idx = parseInt(this.dataset.index);
             if (isNaN(idx)) return;
             if (!(idx === 0 || completedLevels.includes(idx-1) || completedLevels.includes(idx))) return;
             document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
             document.getElementById('game-screen').style.display = 'flex';
+            // ensure game screen has active class
+            setTimeout(() => {
+                document.getElementById('game-screen').classList.add('active');
+            }, 10);
             showStory(idx, function() {
                 initGame(idx);
             });
@@ -640,7 +678,7 @@
             radio.addEventListener('change', function() {
                 difficulty = this.value;
                 saveProgress();
-                if (document.getElementById('level-screen').style.display !== 'none') {
+                if (document.getElementById('level-screen').classList.contains('active')) {
                     renderLevels();
                 }
             });
@@ -699,8 +737,8 @@
         document.addEventListener('dragover', e => e.preventDefault());
         document.addEventListener('drop', e => e.preventDefault());
 
-        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-        document.getElementById('menu-screen').style.display = 'flex';
+        // show menu initially
+        showScreen('menu-screen');
         document.getElementById('menu-coins').textContent = coins;
         renderLevels();
         updateShopBaseInfo();
