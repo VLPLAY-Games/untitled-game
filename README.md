@@ -3,6 +3,8 @@
 - [Read in Russian](README.ru.md)
 - [Read in Japanese](README.ja.md)
 
+![ui](image.png)
+
 A lane-defense strategy game inspired by classic iOS titles from the early 2010s.  
 Protect your headquarters, command unique units, and conquer 50 story-driven missions.
 

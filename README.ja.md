@@ -3,6 +3,8 @@
 - [Read in English](README.md)
 - [Read in Russian](README.ru.md)
 
+![ui](image.png)
+
 2010年代初頭のクラシックなiOSストラテジーゲームにインスパイアされた、レーン型ディフェンスゲームです。  
 本部を守り、ユニークなユニットを指揮し、50のストーリーミッションを攻略しましょう。
 
